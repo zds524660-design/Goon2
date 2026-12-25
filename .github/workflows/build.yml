@@ -1,0 +1,26 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [UltraHeat, RefinedStorageExtra, RSTiers]
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o mods.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.0'
+      - run: gradle -p ${{ matrix.mod }} build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.mod }}-jar
+          path: ${{ matrix.mod }}/build/libs/*.jar
